@@ -1,0 +1,31 @@
+{
+  "name": "LendLoop - Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error-trigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first().json;\nconst report = {\n  workflow: err.workflow?.name || 'Unknown',\n  executionId: err.execution?.id || 'Unknown',\n  lastNode: err.execution?.lastNodeExecuted || 'Unknown',\n  message: err.execution?.error?.message || 'Unknown error',\n  timestamp: new Date().toISOString()\n};\nconsole.error('[LendLoop n8n Failure]', JSON.stringify(report));\nreturn [{ json: report }];"
+      },
+      "id": "log-failure",
+      "name": "Format & Log Failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [[{ "node": "Format & Log Failure", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
